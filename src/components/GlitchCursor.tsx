@@ -1,8 +1,21 @@
 import React, { useEffect, useRef } from 'react';
 
+// Tünel Vizyonu Uyarısı: 'any' kullanmak teknik borçtur.
+// Veri yapımızı baştan tanımlıyoruz.
+interface Particle {
+  x: number;
+  y: number;
+  size: number;
+  speedX: number;
+  speedY: number;
+  life: number;
+  color: string;
+}
+
 const GlitchCursor: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const particles = useRef<any[]>([]);
+  // 'any' yerine 'Particle' tipini kullanıyoruz
+  const particles = useRef<Particle[]>([]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -18,7 +31,6 @@ const GlitchCursor: React.FC = () => {
     resize();
 
     const createParticle = (x: number, y: number) => {
-      // Sadece 3 parça oluştur (Patlamayı engellemek için sayı az tutuldu)
       for (let i = 0; i < 3; i++) {
         particles.current.push({
           x,
@@ -26,8 +38,8 @@ const GlitchCursor: React.FC = () => {
           size: Math.random() * 3 + 1,
           speedX: (Math.random() - 0.5) * 5,
           speedY: (Math.random() - 0.5) * 5,
-          life: 1.0, // Yaşam süresi (opacity gibi düşünebilirsin)
-          color: '#00ff41' // Matrix yeşili
+          life: 1.0, 
+          color: '#00ff41' 
         });
       }
     };
@@ -39,24 +51,24 @@ const GlitchCursor: React.FC = () => {
     window.addEventListener('mousemove', handleMouseMove);
 
     const animate = () => {
-      // clearRect yerine çok ince bir siyah katman atarak "trail" (iz) efekti veriyoruz
       ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'; 
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      particles.current.forEach((p, index) => {
+      // index'i tersten dönmek splice işlemi sırasında kaymayı önler (Best Practice)
+      for (let i = particles.current.length - 1; i >= 0; i--) {
+        const p = particles.current[i];
         p.x += p.speedX;
         p.y += p.speedY;
-        p.life -= 0.02; // Her karede %2 azalır
+        p.life -= 0.02;
 
         if (p.life <= 0) {
-          particles.current.splice(index, 1);
+          particles.current.splice(i, 1);
         } else {
           ctx.strokeStyle = p.color;
           ctx.lineWidth = p.size;
-          // Glitch efekti: Kareler çiz
           ctx.strokeRect(p.x, p.y, p.size * 2, p.size * 2);
         }
-      });
+      }
 
       requestAnimationFrame(animate);
     };
@@ -76,9 +88,9 @@ const GlitchCursor: React.FC = () => {
         position: 'fixed',
         top: 0,
         left: 0,
-        pointerEvents: 'none', // Sayfadaki butonlara tıklayabilmen için ŞART
-        zIndex: 9999, // En üstte durması için
-        mixBlendMode: 'screen' // Alttaki arka planla karışması için
+        pointerEvents: 'none', 
+        zIndex: 9999, 
+        mixBlendMode: 'screen' 
       }}
     />
   );
